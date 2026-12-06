@@ -1,0 +1,16 @@
+namespace PcMeters.Settings;
+
+/// <summary>The user-visible feature list; keep it in step with what the app does.</summary>
+internal static class AppFeatures
+{
+    public static readonly string[] All =
+    {
+        "One tray icon with a bar per meter, in Task Manager's order",
+        "Hover for live numbers and the top CPU and memory programs",
+        "Double-click for this window with live bars; it reopens where you left it",
+        "The icon turns red, culprit in yellow, when CPU or memory stay too high",
+        "Show or hide any bar",
+        "Starts with Windows after a delay (optional)",
+        "Right-click for this window, Task Manager or Exit"
+    };
+}

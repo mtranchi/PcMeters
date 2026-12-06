@@ -1,0 +1,46 @@
+# PC Meters
+
+Task Manager's performance meters as little bars in one Windows tray icon. Free and open source (MIT).
+
+CPU, memory, each disk, network in and out, and each GPU, in Task Manager's order.
+
+- **Hover** for live numbers and the programs using the most CPU and memory.
+- **Double-click** for a window with live bars and settings. Tick boxes choose which bars the icon shows.
+- **Right-click** for the window, Task Manager or Exit.
+- The icon **turns red**, with the culprit in yellow, when CPU or memory stay too high.
+- Optionally **starts with Windows**, after a delay so it does not slow your sign-in.
+
+No installer, no administrator rights, no account, nothing sent anywhere.
+
+## Requirements
+
+Windows 11, or a Windows 10 version that .NET 11 supports, on an Intel/AMD (x64) or ARM64 PC.
+A meter your PC cannot provide (for example GPU in some virtual machines) is simply left out.
+
+## Download
+
+Get `PcMeters-x64.exe` (most PCs) or `PcMeters-arm64.exe` from the
+[latest release](https://github.com/mtranchi/PcMeters/releases/latest). It is one file of about
+50 MB with everything inside.
+
+## Use it
+
+1. Put the downloaded file in a folder where it can stay, and run it. Windows may warn you that the
+   program is unrecognised, because it is not code-signed.
+2. Windows often hides new tray icons: click the `^` on the taskbar and drag the icon out.
+3. Double-click it and set your internet speeds, so a full network bar means something.
+
+If you move the file, run it once from its new place so "Start with Windows" follows it.
+
+**To remove it:** untick "Start with Windows", right-click, Exit, then delete the file. Settings are
+in `%APPDATA%\PcMeters`.
+
+## Build it
+
+Needs the .NET 11 SDK.
+
+```powershell
+dotnet test PcMeters.Tests
+powershell -ExecutionPolicy Bypass -File Publish.ps1   # downloadable copies in dist\
+powershell -ExecutionPolicy Bypass -File Install.ps1   # build, install for yourself and start
+```

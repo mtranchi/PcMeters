@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PcMeters.Core/PcMeters.Core.csproj" />
+  <Project Path="PcMeters.Tests/PcMeters.Tests.csproj" />
+  <Project Path="PcMeters/PcMeters.csproj" />
+</Solution>

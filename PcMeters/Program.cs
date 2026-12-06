@@ -1,0 +1,64 @@
+using PcMeters.Settings;
+using PcMeters.Tray;
+
+namespace PcMeters;
+
+internal static class Program
+{
+    private static readonly string dataFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PcMeters");
+
+    private static readonly string logPath = Path.Combine(dataFolder, "errors.log");
+
+    public static readonly string SettingsPath = Path.Combine(dataFolder, "settings.json");
+
+    public static void Log(Exception exception_)
+    {
+        try
+        {
+            Directory.CreateDirectory(dataFolder);
+            // Keep the log small: an error that repeats every second must not fill the disk.
+            if (File.Exists(logPath) && new FileInfo(logPath).Length > 256 * 1024)
+                File.Delete(logPath);
+            File.AppendAllText(logPath, $"{DateTime.Now:u} {exception_}{Environment.NewLine}");
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    [STAThread]
+    private static void Main(string[] args_)
+    {
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => Log(e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log(e.ExceptionObject as Exception);
+        ApplicationConfiguration.Initialize();
+
+#if DEBUG
+        if (args_ is ["--snapshot", var folder])
+        {
+            DevSnapshot.Write(folder);
+            return;
+        }
+#endif
+
+        // Used when Windows would not allow a delayed logon task.
+        if (args_ is [StartupTask.DelayArgument, var delay] && int.TryParse(delay, out var seconds))
+            Thread.Sleep(TimeSpan.FromSeconds(Math.Clamp(seconds, 0, 3600)));
+
+        using var single = new Mutex(true, @"Local\PcMeters", out var first);
+        if (!first)
+            return;
+
+        try
+        {
+            Application.Run(new TrayApp());
+        }
+        catch (Exception exception)
+        {
+            Log(exception);
+            MessageBox.Show("PC Meters could not start:\n" + exception.Message, "PC Meters");
+        }
+    }
+}
