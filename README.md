@@ -4,13 +4,15 @@ Task Manager's performance meters as little bars in one Windows tray icon. Free 
 
 CPU, memory, each disk, network in and out, and each GPU, in Task Manager's order.
 
-- **Hover** for live numbers and the programs using the most CPU and memory.
+- **Hover** for live numbers and the programs using the most CPU and memory. Move onto the readout and it stays open.
 - **Double-click** for a window with live bars and settings. Tick boxes choose which bars the icon shows.
 - **Right-click** for the window, Task Manager or Exit.
 - The icon **turns red**, with the culprit in yellow, when CPU or memory stay too high.
 - Optionally **starts with Windows**, after a delay so it does not slow your sign-in.
 
-No installer, no administrator rights, no account, nothing sent anywhere.
+No installer, no administrator rights, no account. It contacts nothing unless you ask: "Check for updates" in the window
+is off by default, and "Check now" asks GitHub whether a newer release exists (it sends only what any web request
+carries, such as your IP address and the program's name and version) and never downloads or installs anything.
 
 ## Requirements
 

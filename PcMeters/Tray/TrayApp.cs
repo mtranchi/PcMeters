@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using PcMeters.Core.Meters;
 using PcMeters.Core.Settings;
+using PcMeters.Core.Updates;
 using PcMeters.Dashboard;
 using PcMeters.Meters;
 using PcMeters.Popup;
 using PcMeters.Settings;
+using PcMeters.Updates;
 
 namespace PcMeters.Tray;
 
@@ -21,6 +23,10 @@ internal sealed class TrayApp : ApplicationContext
     private readonly System.Windows.Forms.Timer sampleTimer = new() { Interval = 1000 };
     private readonly System.Windows.Forms.Timer hoverTimer = new() { Interval = 250 };
     private readonly System.Windows.Forms.Timer watchTimer = new() { Interval = 100 };
+    private readonly UpdateService updates = new();
+    private readonly ToolStripMenuItem updateItem = new() { Visible = false };
+    // First check shortly after start (so it never competes with sign-in), then once a day.
+    private readonly System.Windows.Forms.Timer updateTimer = new() { Interval = 2 * 60 * 1000 };
 
     private Snapshot snapshot;
     private HashSet<string> alerts = new();
@@ -37,6 +43,8 @@ internal sealed class TrayApp : ApplicationContext
     {
         settings = AppSettings.Load(Program.SettingsPath);
 
+        updateItem.Click += (_, _) => updates.OpenReleasePage();
+        menu.Items.Add(updateItem);
         menu.Items.Add("Open PC Meters", null, (_, _) => showWindow());
         menu.Items.Add("Open Task Manager", null, (_, _) => openTaskManager());
         menu.Items.Add("Exit", null, (_, _) => ExitThread());
@@ -58,15 +66,20 @@ internal sealed class TrayApp : ApplicationContext
         hoverTimer.Tick += (_, _) => showPopup();
         watchTimer.Tick += (_, _) => followPointer();
         startupTimer.Tick += (_, _) => applyStartup();
+        updates.Changed += showUpdateInMenu;
+        updateTimer.Tick += async (_, _) => await checkForUpdates();
 
         draw(Array.Empty<MeterReading>());
         sampleTimer.Start();
         applyStartup();
+        // Runs even with the box unticked so ticking it later needs no restart; the tick decides.
+        updateTimer.Start();
     }
 
     protected override void ExitThreadCore()
     {
         sampleTimer.Stop();
+        updateTimer.Stop();
         window?.Close();
         if (startupTimer.Enabled)
             applyStartup();
@@ -94,6 +107,13 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
+    private async Task checkForUpdates()
+    {
+        updateTimer.Interval = (int)UpdateCheck.Interval.TotalMilliseconds;
+        if (settings.CheckForUpdates)
+            await updates.CheckAsync();
+    }
+
     private void draw(IReadOnlyList<MeterReading> meters_)
     {
         var size = icon.IconSize;
@@ -108,9 +128,19 @@ internal sealed class TrayApp : ApplicationContext
 
     private void followPointer()
     {
-        if (!icon.TryGetBounds(out var bounds) || !bounds.Contains(Cursor.Position))
+        if (!icon.TryGetBounds(out var bounds))
         {
             hidePopup();
+            return;
+        }
+
+        if (!bounds.Contains(Cursor.Position))
+        {
+            // Moving onto the readout (to read or select it) keeps it open; leaving both closes it.
+            if (HoverZone.KeepsPopupOpen(bounds, popup.Bounds, Cursor.Position))
+                popup.Highlight(-1);
+            else
+                hidePopup();
             return;
         }
 
@@ -204,7 +234,7 @@ internal sealed class TrayApp : ApplicationContext
         hidePopup();
         if (window == null)
         {
-            window = new MainForm(settings);
+            window = new MainForm(settings, updates);
             window.SettingsChanged += settingsChanged;
             window.FormClosed += (_, _) => window = null;
             if (snapshot != null)
@@ -235,6 +265,13 @@ internal sealed class TrayApp : ApplicationContext
             startupTimer.Stop();
             startupTimer.Start();
         }
+    }
+
+    private void showUpdateInMenu()
+    {
+        updateItem.Visible = updates.State == UpdateState.Available;
+        if (updateItem.Visible)
+            updateItem.Text = $"Update available: version {updates.Latest.Version.ToString(3)} (open download page)";
     }
 
     private void updateAlerts()

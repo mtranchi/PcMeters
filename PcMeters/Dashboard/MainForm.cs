@@ -1,6 +1,7 @@
 using PcMeters.Core.Meters;
 using PcMeters.Core.Settings;
 using PcMeters.Settings;
+using PcMeters.Updates;
 
 namespace PcMeters.Dashboard;
 
@@ -12,6 +13,7 @@ namespace PcMeters.Dashboard;
 internal sealed class MainForm : Form
 {
     private readonly AppSettings settings;
+    private readonly UpdateService updates;
     private readonly Dictionary<string, (MeterBar Bar, Label Value)> rows = new();
     private readonly Panel scroller = new() { Dock = DockStyle.Fill, AutoScroll = true };
     private readonly TableLayoutPanel page = column();
@@ -29,9 +31,10 @@ internal sealed class MainForm : Form
     /// <summary>Raised after any setting changes.</summary>
     public event Action SettingsChanged;
 
-    public MainForm(AppSettings settings_)
+    public MainForm(AppSettings settings_, UpdateService updates_)
     {
         settings = settings_;
+        updates = updates_;
 
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
@@ -39,7 +42,7 @@ internal sealed class MainForm : Form
         Text = "PC Meters";
         Font = new Font("Segoe UI", 9f);
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(560, 565);
+        ClientSize = new Size(560, 660);
         MinimumSize = new Size(440, 240);
 
         page.Padding = new Padding(12);
@@ -65,6 +68,7 @@ internal sealed class MainForm : Form
         page.Controls.Add(checkBox("Start with Windows", settings.StartWithWindows, v => settings.StartWithWindows = v));
         number("Seconds to wait after sign-in", settings.StartDelaySeconds, 0, 3600, v => settings.StartDelaySeconds = v);
 
+        addUpdates();
         addFeatures();
 
         scroller.Controls.Add(page);
@@ -103,6 +107,57 @@ internal sealed class MainForm : Form
         ActiveControl = null;
         rememberPlace();
         base.OnFormClosing(e);
+    }
+
+    // Nothing is contacted unless the box is ticked or the button is pressed.
+    private void addUpdates()
+    {
+        heading("Updates");
+        page.Controls.Add(checkBox("Check for updates once a day (contacts github.com, nothing else)",
+            settings.CheckForUpdates, v => settings.CheckForUpdates = v));
+
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 0) };
+        var check = new Button
+        {
+            Text = "Check now",
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(6, 1, 6, 1),
+            AccessibleName = "Check for updates now"
+        };
+        var download = new Button
+        {
+            Text = "Open download page",
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(6, 1, 6, 1),
+            Visible = false
+        };
+        var status = new Label
+        {
+            AutoSize = true,
+            MaximumSize = scaled(300, 0),
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(8, 6, 0, 0)
+        };
+
+        void show()
+        {
+            check.Enabled = updates.State != UpdateState.Checking;
+            download.Visible = updates.State == UpdateState.Available;
+            status.Text = updates.StatusText;
+        }
+
+        check.Click += async (_, _) => await updates.CheckAsync();
+        download.Click += (_, _) => updates.OpenReleasePage();
+        updates.Changed += show;
+        FormClosed += (_, _) => updates.Changed -= show;
+        show();
+
+        row.Controls.Add(check);
+        row.Controls.Add(download);
+        row.Controls.Add(status);
+        page.Controls.Add(row);
     }
 
     // Folded away until asked for, so the meters and settings get the room.

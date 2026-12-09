@@ -12,6 +12,10 @@ public class AppSettings
     public int UploadMbps { get; set; } = 20;
     public bool StartWithWindows { get; set; } = true;
     public int StartDelaySeconds { get; set; } = 60;
+
+    /// <summary>Off by default: the program contacts nothing unless this is ticked or "Check now" is pressed.</summary>
+    public bool CheckForUpdates { get; set; }
+
     public int? WindowLeft { get; set; }
     public int? WindowTop { get; set; }
     public int? WindowWidth { get; set; }

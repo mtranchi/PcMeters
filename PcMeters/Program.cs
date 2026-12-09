@@ -41,6 +41,16 @@ internal static class Program
             DevSnapshot.Write(folder);
             return;
         }
+
+        // Debug only: one real update check, printed, to prove the call against GitHub.
+        if (args_ is ["--update-check"])
+        {
+            var service = new PcMeters.Updates.UpdateService();
+            service.CheckAsync().GetAwaiter().GetResult();
+            Console.Error.WriteLine($"{service.State}: {service.StatusText}");
+            File.WriteAllText(Path.Combine(Path.GetTempPath(), "pcmeters-update-check.txt"), $"{service.State}: {service.StatusText}");
+            return;
+        }
 #endif
 
         // Used when Windows would not allow a delayed logon task.

@@ -1,6 +1,8 @@
+using System.Drawing;
 using PcMeters.Core.Meters;
 using PcMeters.Core.Settings;
 using PcMeters.Core.Startup;
+using PcMeters.Core.Updates;
 
 namespace PcMeters.Tests;
 
@@ -135,5 +137,87 @@ public class CoreTests
         Assert.Contains("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>", xml);
         Assert.Contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>", xml);
         Assert.Contains("Apps &amp; Things", xml);
+    }
+
+    [Theory]
+    [InlineData("v1.2.3", 1, 2, 3, 0)]
+    [InlineData("1.2.3+abc123", 1, 2, 3, 0)]
+    [InlineData("v2.0", 2, 0, 0, 0)]
+    [InlineData("1.0.0-beta.1", 1, 0, 0, 0)]
+    public void Update_ReadsVersionTags(string text_, int major_, int minor_, int build_, int revision_)
+    {
+        Assert.True(UpdateCheck.TryParseVersion(text_, out var version));
+        Assert.Equal(new Version(major_, minor_, build_, revision_), version);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("latest")]
+    [InlineData("7")]
+    public void Update_RejectsTagsThatAreNotVersions(string text_)
+    {
+        Assert.False(UpdateCheck.TryParseVersion(text_, out _));
+    }
+
+    [Fact]
+    public void Update_NewerMeansStrictlyNewer_AndShortFormsAreEqual()
+    {
+        UpdateCheck.TryParseVersion("1.0", out var shortForm);
+        UpdateCheck.TryParseVersion("1.0.0.0", out var longForm);
+        UpdateCheck.TryParseVersion("1.0.1", out var patch);
+
+        Assert.False(UpdateCheck.IsNewer(shortForm, longForm));
+        Assert.True(UpdateCheck.IsNewer(patch, longForm));
+        Assert.False(UpdateCheck.IsNewer(longForm, patch));
+    }
+
+    [Fact]
+    public void Update_ParsesAReleaseAnswer_AndRefusesOtherPagesAndGarbage()
+    {
+        var good = UpdateCheck.ParseRelease(
+            "{\"tag_name\":\"v1.1.0\",\"html_url\":\"https://github.com/mtranchi/PcMeters/releases/tag/v1.1.0\",\"other\":1}");
+        Assert.NotNull(good);
+        Assert.Equal(new Version(1, 1, 0, 0), good.Version);
+
+        Assert.Null(UpdateCheck.ParseRelease(
+            "{\"tag_name\":\"v1.1.0\",\"html_url\":\"https://evil.example/releases/tag/v1.1.0\"}"));
+        Assert.Null(UpdateCheck.ParseRelease("{\"tag_name\":\"v1.1.0\"}"));
+        Assert.Null(UpdateCheck.ParseRelease("[]"));
+        Assert.Null(UpdateCheck.ParseRelease("not json"));
+    }
+
+    [Fact]
+    public void Update_CheckIsOffByDefault()
+    {
+        Assert.False(new AppSettings().CheckForUpdates);
+    }
+
+    // Taskbar at the bottom: icon at x 990-1014, y 1040-1080; readout above it, y 740-1030.
+    [Theory]
+    [InlineData(1000, 800, true)]    // on the readout
+    [InlineData(1000, 1035, true)]   // crossing the gap, in line with the icon
+    [InlineData(1100, 1035, false)]  // in the gap but beside the icon (a neighbouring tray icon)
+    [InlineData(1000, 100, false)]   // above the readout
+    [InlineData(1200, 800, false)]   // right of the readout
+    [InlineData(1000, 1085, false)]  // below the icon
+    public void Hover_TaskbarAtTheBottom(int x_, int y_, bool open_)
+    {
+        var icon = new Rectangle(990, 1040, 24, 40);
+        var popup = new Rectangle(880, 740, 270, 290);
+
+        Assert.Equal(open_, HoverZone.KeepsPopupOpen(icon, popup, new Point(x_, y_)));
+    }
+
+    // Taskbar on the right: icon at x 1890-1920, y 500-530; readout to its left, x 1600-1870.
+    [Theory]
+    [InlineData(1880, 510, true)]    // crossing the gap, in line with the icon
+    [InlineData(1880, 560, false)]   // in the gap but below the icon's row
+    [InlineData(1700, 400, true)]    // on the readout
+    public void Hover_TaskbarOnTheRight(int x_, int y_, bool open_)
+    {
+        var icon = new Rectangle(1890, 500, 30, 30);
+        var popup = new Rectangle(1600, 300, 270, 300);
+
+        Assert.Equal(open_, HoverZone.KeepsPopupOpen(icon, popup, new Point(x_, y_)));
     }
 }

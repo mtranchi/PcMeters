@@ -6,11 +6,12 @@ internal static class AppFeatures
     public static readonly string[] All =
     {
         "One tray icon with a bar per meter, in Task Manager's order",
-        "Hover for live numbers and the top CPU and memory programs",
+        "Hover for live numbers and the top CPU and memory programs; the readout stays open while the pointer is on it",
         "Double-click for this window with live bars; it reopens where you left it",
         "The icon turns red, culprit in yellow, when CPU or memory stay too high",
         "Show or hide any bar",
         "Starts with Windows after a delay (optional)",
+        "Update check against GitHub releases, off until you tick it; \"Check now\" works either way and nothing is downloaded or installed for you",
         "Right-click for this window, Task Manager or Exit"
     };
 }

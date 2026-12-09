@@ -7,6 +7,7 @@ using PcMeters.Dashboard;
 using PcMeters.Meters;
 using PcMeters.Popup;
 using PcMeters.Tray;
+using PcMeters.Updates;
 
 namespace PcMeters;
 
@@ -73,7 +74,7 @@ internal static class DevSnapshot
         popup.Highlight(1);
         save(popup, Path.Combine(folder_, "popup.png"));
 
-        using var form = new MainForm(settings);
+        using var form = new MainForm(settings, new UpdateService());
         form.ShowReadings(snapshot.Meters, alerts);
         form.Show();
         Application.DoEvents();
