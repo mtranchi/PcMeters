@@ -52,13 +52,15 @@ internal sealed class MainForm : Form
         meterTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         meterTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        heading("Live meters (ticked ones show in the tray icon)");
+        heading("Live meters (ticked ones show in the tray icon; any that warns shows too)");
         page.Controls.Add(meterTable);
 
         heading("Turn red at");
         number("CPU %", settings.CpuWarnPercent, 1, 100, v => settings.CpuWarnPercent = v);
         number("Memory %", settings.MemoryWarnPercent, 1, 100, v => settings.MemoryWarnPercent = v);
-        number("Seconds it must stay there", settings.WarnAfterSeconds, 0, 600, v => settings.WarnAfterSeconds = v);
+        number("Seconds CPU or memory must stay there", settings.WarnAfterSeconds, 0, 600, v => settings.WarnAfterSeconds = v);
+        number("GPU %", settings.GpuWarnPercent, 1, 100, v => settings.GpuWarnPercent = v);
+        number("Seconds a GPU must stay there", settings.GpuWarnAfterSeconds, 0, 600, v => settings.GpuWarnAfterSeconds = v);
 
         heading("A full network bar means");
         number("Download Mbps", settings.DownloadMbps, 1, 100_000, v => settings.DownloadMbps = v);

@@ -19,8 +19,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly ShellTrayIcon icon = new();
     private readonly MeterPopup popup = new();
     private readonly ContextMenuStrip menu = new();
-    private readonly AlertTracker cpuAlert = new();
-    private readonly AlertTracker memoryAlert = new();
+    private readonly Warnings warnings = new();
     private readonly System.Windows.Forms.Timer sampleTimer = new() { Interval = 1000 };
     private readonly System.Windows.Forms.Timer hoverTimer = new() { Interval = 250 };
     private readonly System.Windows.Forms.Timer watchTimer = new() { Interval = 100 };
@@ -30,7 +29,7 @@ internal sealed class TrayApp : ApplicationContext
     private readonly System.Windows.Forms.Timer updateTimer = new() { Interval = 2 * 60 * 1000 };
 
     private Snapshot snapshot;
-    private HashSet<string> alerts = new();
+    private IReadOnlySet<string> alerts = new HashSet<string>();
     private ProcessSampler processSampler;
     private ProcessTop processes;
     private readonly System.Windows.Forms.Timer startupTimer = new() { Interval = 1500 };
@@ -211,7 +210,7 @@ internal sealed class TrayApp : ApplicationContext
             if (processSource == processSampler)
                 processes = top;
 
-            updateAlerts();
+            alerts = warnings.Update(snapshot.Meters, settings, DateTime.UtcNow);
             draw(visible());
             if (window != null && window.WindowState != FormWindowState.Minimized)
                 window.ShowReadings(snapshot.Meters, alerts);
@@ -320,23 +319,6 @@ internal sealed class TrayApp : ApplicationContext
             updateItem.Text = $"Update available: version {updates.Latest.Version.ToString(3)} (open download page)";
     }
 
-    private void updateAlerts()
-    {
-        var now = DateTime.UtcNow;
-        var sustain = TimeSpan.FromSeconds(settings.WarnAfterSeconds);
-        var next = new HashSet<string>();
-
-        foreach (var meter in snapshot.Meters)
-        {
-            if (meter.Kind == MeterKind.Cpu && cpuAlert.Update(meter.Percent, settings.CpuWarnPercent, sustain, now))
-                next.Add(meter.Id);
-            if (meter.Kind == MeterKind.Memory && memoryAlert.Update(meter.Percent, settings.MemoryWarnPercent, sustain, now))
-                next.Add(meter.Id);
-        }
-
-        alerts = next;
-    }
-
     private void updatePopup()
     {
         var committed = $"{Format.Gigabytes(snapshot.Memory.CommittedBytes)} / {Format.Gigabytes(snapshot.Memory.CommitLimitBytes)} GB";
@@ -346,5 +328,5 @@ internal sealed class TrayApp : ApplicationContext
     private IReadOnlyList<MeterReading> visible() =>
         snapshot == null
             ? Array.Empty<MeterReading>()
-            : snapshot.Meters.Where(m => !settings.HiddenMeters.Contains(m.Id)).ToList();
+            : Warnings.Shown(snapshot.Meters, settings.HiddenMeters, alerts);
 }

@@ -8,6 +8,11 @@ public class AppSettings
     public int CpuWarnPercent { get; set; } = 90;
     public int MemoryWarnPercent { get; set; } = 85;
     public int WarnAfterSeconds { get; set; } = 5;
+    public int GpuWarnPercent { get; set; } = 90;
+
+    /// <summary>Longer than the CPU and memory wait: short GPU bursts are ordinary, a miner does not stop.</summary>
+    public int GpuWarnAfterSeconds { get; set; } = 60;
+
     public int DownloadMbps { get; set; } = 300;
     public int UploadMbps { get; set; } = 20;
     public bool StartWithWindows { get; set; } = true;
@@ -60,6 +65,8 @@ public class AppSettings
         CpuWarnPercent = Math.Clamp(CpuWarnPercent, 1, 100);
         MemoryWarnPercent = Math.Clamp(MemoryWarnPercent, 1, 100);
         WarnAfterSeconds = Math.Clamp(WarnAfterSeconds, 0, 600);
+        GpuWarnPercent = Math.Clamp(GpuWarnPercent, 1, 100);
+        GpuWarnAfterSeconds = Math.Clamp(GpuWarnAfterSeconds, 0, 600);
         DownloadMbps = Math.Clamp(DownloadMbps, 1, 100_000);
         UploadMbps = Math.Clamp(UploadMbps, 1, 100_000);
         StartDelaySeconds = Math.Clamp(StartDelaySeconds, 0, 3600);

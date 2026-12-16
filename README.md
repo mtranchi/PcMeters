@@ -7,7 +7,9 @@ CPU, memory, each disk, network in and out, and each GPU, in Task Manager's orde
 - **Hover** for live numbers and the programs using the most CPU and memory. Move onto the readout and it stays open.
 - **Double-click** for a window with live bars and settings. Tick boxes choose which bars the icon shows.
 - **Right-click** for the window, Task Manager or Exit.
-- The icon **turns red**, with the culprit in yellow, when CPU or memory stay too high.
+- The icon **turns red**, with the culprit in yellow, when CPU or memory stay high for 5 seconds, or a GPU for a
+  minute (limits and times are adjustable). A hidden bar still warns, and shows while it does. A sudden unexplained
+  GPU warning is worth a look (a crypto miner is one cause), but this is a meter, not a malware scanner.
 - Optionally **starts with Windows**, after a delay so it does not slow your sign-in.
 
 No separate installer, no administrator rights, no account. It contacts nothing unless you ask: "Check for updates" in the window

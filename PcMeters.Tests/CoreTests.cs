@@ -41,6 +41,35 @@ public class CoreTests
         Assert.False(tracker.Update(95, 90, sustain, start.AddSeconds(7)));
     }
 
+    [Fact]
+    public void Warnings_CoverCpuMemoryAndEachGpu_WithALongerWaitForGpus()
+    {
+        var warnings = new Warnings();
+        var settings = new AppSettings();
+        var start = new DateTime(2026, 1, 1);
+        MeterReading[] meters =
+        [
+            new("cpu", "CPU", MeterKind.Cpu, 99, ""), new("memory", "Memory", MeterKind.Memory, 99, ""),
+            new("disk:0", "Disk 0", MeterKind.Disk, 100, ""), new("gpu:0", "GPU 0", MeterKind.Gpu, 10, ""),
+            new("gpu:1", "GPU 1", MeterKind.Gpu, 99, "")
+        ];
+
+        Assert.Empty(warnings.Update(meters, settings, start));
+        Assert.Equal(["cpu", "memory"], warnings.Update(meters, settings, start.AddSeconds(5)).Order());
+        Assert.Equal(["cpu", "memory"], warnings.Update(meters, settings, start.AddSeconds(59)).Order());
+        Assert.Equal(["cpu", "gpu:1", "memory"], warnings.Update(meters, settings, start.AddSeconds(60)).Order());
+    }
+
+    [Fact]
+    public void Warnings_HiddenMetersShowOnlyWhileTheyWarn()
+    {
+        MeterReading[] meters = [new("cpu", "CPU", MeterKind.Cpu, 99, ""), new("gpu:0", "GPU 0", MeterKind.Gpu, 0, "")];
+        var hidden = new HashSet<string> { "cpu", "gpu:0" };
+
+        Assert.Empty(Warnings.Shown(meters, hidden, new HashSet<string>()));
+        Assert.Equal("cpu", Assert.Single(Warnings.Shown(meters, hidden, new HashSet<string> { "cpu" })).Id);
+    }
+
     [Theory]
     [InlineData(8, 40)]
     [InlineData(8, 16)]
