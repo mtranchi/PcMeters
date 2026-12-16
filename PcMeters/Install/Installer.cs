@@ -53,8 +53,7 @@ internal static class Installer
             ? MessageBox.Show($"Update the installed PC Meters to version {thisVersion.ToString(3)}?",
                 title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question)
             : MessageBox.Show("Install PC Meters on this computer?\n\n" +
-                "It is added to the Start menu, needs no administrator password, and you can delete the download afterwards. " +
-                "Then look for it by the clock (click ^ if it is hidden).\n\n" +
+                "It is added to the Start menu, shows by the clock, and needs no administrator password.\n\n" +
                 "Yes: install it\nNo: just run it from here",
                 title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 
@@ -76,8 +75,16 @@ internal static class Installer
             return false;
 
         start();
+        SayInstalled(step == InstallStep.OfferUpdate);
         return true;
     }
+
+    public static void SayInstalled(bool updated_) =>
+        MessageBox.Show(updated_
+                ? $"PC Meters is updated to version {thisVersion.ToString(3)} and running."
+                : "PC Meters is installed and running, by the clock.\n\n" +
+                  "It is also in the Start menu, and you can delete the download.",
+            title, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
     /// <summary>Copies this exe into place and registers it. Says why when it cannot.</summary>
     public static bool TryInstall()

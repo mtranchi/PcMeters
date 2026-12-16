@@ -30,7 +30,8 @@ Get `PcMeters-x64.exe` (most PCs) or `PcMeters-arm64.exe` from the
 1. Run the downloaded file. Windows may warn you that the program is unrecognised, because it is not code-signed.
 2. Click **Yes** to install it. It goes where per-user programs belong, appears in the Start menu, and you can
    delete the download. (**No** just runs it from where it is.)
-3. Windows often hides new tray icons: click the `^` on the taskbar and drag the icon out.
+3. It says when it is installed, and puts its icon by the clock. If you run it without installing, or cannot see
+   it, click the `^` on the taskbar and drag the icon out.
 4. Double-click it and set your internet speeds, so a full network bar means something.
 
 **To update:** download the newer file and run it; it offers to update.

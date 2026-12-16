@@ -35,6 +35,10 @@ internal sealed class TrayApp : ApplicationContext
     private ProcessTop processes;
     private readonly System.Windows.Forms.Timer startupTimer = new() { Interval = 1500 };
 
+    // Windows records a new icon a moment after it first appears, so look a few times.
+    private readonly System.Windows.Forms.Timer placeTimer = new() { Interval = 2000 };
+    private int placeTries;
+
     private MainForm window;
     private (bool, int) appliedStartup;
     private string drawnKey;
@@ -73,6 +77,10 @@ internal sealed class TrayApp : ApplicationContext
         watchTimer.Tick += (_, _) => followPointer();
         startupTimer.Tick += (_, _) => applyStartup();
         updates.Changed += showUpdateInMenu;
+        placeTimer.Tick += (_, _) => placeIcon();
+        if (!settings.TrayIconPlaced
+            && string.Equals(Environment.ProcessPath, Installer.InstalledExe, StringComparison.OrdinalIgnoreCase))
+            placeTimer.Start();
         updateTimer.Tick += async (_, _) => await checkForUpdates();
 
         draw(Array.Empty<MeterReading>());
@@ -279,6 +287,29 @@ internal sealed class TrayApp : ApplicationContext
         {
             startupTimer.Stop();
             startupTimer.Start();
+        }
+    }
+
+    // Once per user: beside the clock instead of behind the ^ arrow.
+    private void placeIcon()
+    {
+        try
+        {
+            var placement = TrayPlacement.Promote(Installer.InstalledExe);
+            if (placement == Placement.NotListed && ++placeTries < 15)
+                return;
+
+            placeTimer.Stop();
+            if (placement == Placement.NotListed)
+                return;
+
+            settings.TrayIconPlaced = true;
+            settings.Save(Program.SettingsPath);
+        }
+        catch (Exception exception)
+        {
+            placeTimer.Stop();
+            Program.Log(exception);
         }
     }
 

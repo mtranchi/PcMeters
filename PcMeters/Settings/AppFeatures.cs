@@ -7,6 +7,7 @@ internal static class AppFeatures
     {
         "One tray icon with a bar per meter, in Task Manager's order",
         "The download offers to install itself (Start menu, Windows' installed apps, no administrator rights), and a newer download updates it",
+        "Once installed, the icon is put beside the clock rather than behind the ^ arrow (only if you have not chosen)",
         "Hover for live numbers and the top CPU and memory programs; the readout stays open while the pointer is on it",
         "Double-click for this window with live bars; it reopens where you left it",
         "The icon turns red, culprit in yellow, when CPU or memory stay too high",

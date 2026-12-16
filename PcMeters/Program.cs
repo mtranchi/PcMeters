@@ -88,6 +88,7 @@ internal static class Program
                 // Let go of the one-instance lock first, or the installed copy would exit at once.
                 single.Dispose();
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(app.RestartAs) { UseShellExecute = true });
+                Installer.SayInstalled(updated_: false);
             }
         }
         catch (Exception exception)

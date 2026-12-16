@@ -19,6 +19,9 @@ public class AppSettings
     /// <summary>The download was run without installing, so do not ask at every start.</summary>
     public bool InstallDeclined { get; set; }
 
+    /// <summary>The icon has been put beside the clock (or the user had already chosen); never again.</summary>
+    public bool TrayIconPlaced { get; set; }
+
     public int? WindowLeft { get; set; }
     public int? WindowTop { get; set; }
     public int? WindowWidth { get; set; }
