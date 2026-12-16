@@ -6,6 +6,7 @@ internal static class AppFeatures
     public static readonly string[] All =
     {
         "One tray icon with a bar per meter, in Task Manager's order",
+        "The download offers to install itself (Start menu, Windows' installed apps, no administrator rights), and a newer download updates it",
         "Hover for live numbers and the top CPU and memory programs; the readout stays open while the pointer is on it",
         "Double-click for this window with live bars; it reopens where you left it",
         "The icon turns red, culprit in yellow, when CPU or memory stay too high",

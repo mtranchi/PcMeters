@@ -1,0 +1,9 @@
+<Project>
+
+  <!-- Nothing about the PC that built it may end up in a download. -->
+  <PropertyGroup>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+</Project>

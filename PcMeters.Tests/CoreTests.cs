@@ -1,4 +1,5 @@
 using System.Drawing;
+using PcMeters.Core.Install;
 using PcMeters.Core.Meters;
 using PcMeters.Core.Settings;
 using PcMeters.Core.Startup;
@@ -8,6 +9,24 @@ namespace PcMeters.Tests;
 
 public class CoreTests
 {
+    [Theory]
+    // single file, running from, installed version, this version, declined, expected
+    [InlineData(true, @"C:\dl\PcMeters-x64.exe", null, "1.2", false, InstallStep.OfferInstall)]
+    [InlineData(true, @"C:\dl\PcMeters-x64.exe", null, "1.2", true, InstallStep.Run)]
+    [InlineData(true, @"C:\dl\PcMeters-x64.exe", "1.1", "1.2", true, InstallStep.OfferUpdate)]
+    [InlineData(true, @"C:\dl\PcMeters-x64.exe", "1.2", "1.2", false, InstallStep.OpenInstalled)]
+    [InlineData(true, @"C:\dl\PcMeters-x64.exe", "1.3", "1.2", false, InstallStep.OpenInstalled)]
+    [InlineData(true, @"c:\APP\pcmeters.exe", "1.2", "1.2", false, InstallStep.Run)]
+    [InlineData(false, @"C:\dev\PcMeters.exe", null, "1.2", false, InstallStep.Run)]
+    public void Install_IsOfferedOnlyWhereItMakesSense(bool singleFile_, string running_, string installed_,
+        string version_, bool declined_, InstallStep expected_)
+    {
+        var step = InstallRules.Decide(singleFile_, running_, @"C:\app\PcMeters.exe",
+            installed_ == null ? null : Version.Parse(installed_), Version.Parse(version_), declined_);
+
+        Assert.Equal(expected_, step);
+    }
+
     [Fact]
     public void Alert_WaitsForTheValueToStayHigh_AndClearsAtOnce()
     {

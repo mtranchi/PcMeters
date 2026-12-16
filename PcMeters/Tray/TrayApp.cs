@@ -3,6 +3,7 @@ using PcMeters.Core.Meters;
 using PcMeters.Core.Settings;
 using PcMeters.Core.Updates;
 using PcMeters.Dashboard;
+using PcMeters.Install;
 using PcMeters.Meters;
 using PcMeters.Popup;
 using PcMeters.Settings;
@@ -39,6 +40,9 @@ internal sealed class TrayApp : ApplicationContext
     private string drawnKey;
     private bool sampling;
 
+    /// <summary>Set on exit when the program should be started again from its installed place.</summary>
+    public string RestartAs { get; private set; }
+
     public TrayApp()
     {
         settings = AppSettings.Load(Program.SettingsPath);
@@ -47,6 +51,8 @@ internal sealed class TrayApp : ApplicationContext
         menu.Items.Add(updateItem);
         menu.Items.Add("Open PC Meters", null, (_, _) => showWindow());
         menu.Items.Add("Open Task Manager", null, (_, _) => openTaskManager());
+        if (Installer.CanInstall)
+            menu.Items.Add("Install on this PC", null, (_, _) => install());
         menu.Items.Add("Exit", null, (_, _) => ExitThread());
 
         icon.MouseOver += () =>
@@ -160,6 +166,15 @@ internal sealed class TrayApp : ApplicationContext
             processSampler?.Dispose();
         processSampler = null;
         processes = null;
+    }
+
+    private void install()
+    {
+        if (!Installer.TryInstall())
+            return;
+
+        RestartAs = Installer.InstalledExe;
+        ExitThread();
     }
 
     private static void openTaskManager()

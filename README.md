@@ -10,7 +10,7 @@ CPU, memory, each disk, network in and out, and each GPU, in Task Manager's orde
 - The icon **turns red**, with the culprit in yellow, when CPU or memory stay too high.
 - Optionally **starts with Windows**, after a delay so it does not slow your sign-in.
 
-No installer, no administrator rights, no account. It contacts nothing unless you ask: "Check for updates" in the window
+No separate installer, no administrator rights, no account. It contacts nothing unless you ask: "Check for updates" in the window
 is off by default, and "Check now" asks GitHub whether a newer release exists (it sends only what any web request
 carries, such as your IP address and the program's name and version) and never downloads or installs anything.
 
@@ -27,15 +27,16 @@ Get `PcMeters-x64.exe` (most PCs) or `PcMeters-arm64.exe` from the
 
 ## Use it
 
-1. Put the downloaded file in a folder where it can stay, and run it. Windows may warn you that the
-   program is unrecognised, because it is not code-signed.
-2. Windows often hides new tray icons: click the `^` on the taskbar and drag the icon out.
-3. Double-click it and set your internet speeds, so a full network bar means something.
+1. Run the downloaded file. Windows may warn you that the program is unrecognised, because it is not code-signed.
+2. Click **Yes** to install it. It goes where per-user programs belong, appears in the Start menu, and you can
+   delete the download. (**No** just runs it from where it is.)
+3. Windows often hides new tray icons: click the `^` on the taskbar and drag the icon out.
+4. Double-click it and set your internet speeds, so a full network bar means something.
 
-If you move the file, run it once from its new place so "Start with Windows" follows it.
+**To update:** download the newer file and run it; it offers to update.
 
-**To remove it:** untick "Start with Windows", right-click, Exit, then delete the file. Settings are
-in `%APPDATA%\PcMeters`.
+**To remove it:** Windows Settings, Apps, Installed apps, PC Meters, Uninstall. Settings stay in
+`%APPDATA%\PcMeters`.
 
 ## Build it
 

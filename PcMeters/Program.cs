@@ -1,3 +1,4 @@
+using PcMeters.Install;
 using PcMeters.Settings;
 using PcMeters.Tray;
 
@@ -57,13 +58,37 @@ internal static class Program
         if (args_ is [StartupTask.DelayArgument, var delay] && int.TryParse(delay, out var seconds))
             Thread.Sleep(TimeSpan.FromSeconds(Math.Clamp(seconds, 0, 3600)));
 
+        if (args_ is [Installer.UninstallArgument])
+        {
+            Installer.Uninstall();
+            return;
+        }
+
+        // Before the one-instance check: a newer download has to be able to replace a running copy.
+        try
+        {
+            if (Installer.HandOver(SettingsPath))
+                return;
+        }
+        catch (Exception exception)
+        {
+            Log(exception);
+        }
+
         using var single = new Mutex(true, @"Local\PcMeters", out var first);
         if (!first)
             return;
 
         try
         {
-            Application.Run(new TrayApp());
+            var app = new TrayApp();
+            Application.Run(app);
+            if (app.RestartAs != null)
+            {
+                // Let go of the one-instance lock first, or the installed copy would exit at once.
+                single.Dispose();
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(app.RestartAs) { UseShellExecute = true });
+            }
         }
         catch (Exception exception)
         {

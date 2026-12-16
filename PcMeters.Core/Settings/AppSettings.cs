@@ -16,6 +16,9 @@ public class AppSettings
     /// <summary>Off by default: the program contacts nothing unless this is ticked or "Check now" is pressed.</summary>
     public bool CheckForUpdates { get; set; }
 
+    /// <summary>The download was run without installing, so do not ask at every start.</summary>
+    public bool InstallDeclined { get; set; }
+
     public int? WindowLeft { get; set; }
     public int? WindowTop { get; set; }
     public int? WindowWidth { get; set; }
